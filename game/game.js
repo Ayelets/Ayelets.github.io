@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id);
 const C={ink:'#2b2a38',lime:'#b7e04a',err:'#e8457a',warn:'#ffd43b',blue:'#2f55e0',pink:'#f4a9c8',paper:'#fffdf8'};
 const img=new Image();img.src=ESHEL;const BUGS={"warn1": ["/game/img/warn1.jpg", 84, 94], "x1": ["/game/img/x1.jpg", 111, 118], "bang": ["/game/img/bang.jpg", 81, 90], "warn2": ["/game/img/warn2.jpg", 119, 119], "x2": ["/game/img/x2.jpg", 84, 92], "e404": ["/game/img/e404.jpg", 123, 73], "win": ["/game/img/win.jpg", 290, 185]};const bugImg={};for(const k in BUGS){const im=new Image();im.src=BUGS[k][0];bugImg[k]=im;}
 const SNK={"bamba": ["/game/img/bamba.jpg", 71, 130], "snick": ["/game/img/snick.jpg", 41, 130], "gum": ["/game/img/gum.jpg", 80, 130]};for(const k in SNK){const im=new Image();im.src=SNK[k][0];bugImg[k]=im;BUGS[k]=SNK[k];}
-const boss=[1,2].map(n=>{const im=new Image();im.src='/game/img/boss'+n+'.jpg';return im;});
+const boss=[1,2].map(n=>{const im=new Image();im.src='/game/img/boss'+n+'.jpg';im.onload=()=>{if(!running)pose();};return im;});
 const tok=new Image();tok.src='/game/img/token.jpg';
 let W=0,H=0,dpr=1;
 function size(){dpr=Math.min(2,window.devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(!running)pose();}
