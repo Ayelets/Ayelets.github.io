@@ -47,3 +47,19 @@
 - `checkout-worker/worker.js` — מה שבאמת נגבה. אחרי שינוי, הדביקי את הקובץ מחדש ב-Cloudflare (שלב 2.3).
 
 דמי משלוח: `SHIPPING_PRICE` בראש `worker.js` ובראש `shop/shop.js` (כרגע 35 ש״ח; איסוף עצמי חינם).
+
+## השיא העולמי במשחק (/game/)
+המשחק ״נגמרו הטוקנים״ שומר שיא עולמי אחד (שם, שניות ותאריך) באותו Worker, במאגר KV החינמי של Cloudflare.
+בלי השלבים האלה המשחק עובד כרגיל, רק בלי השיא העולמי.
+
+1. ב-Cloudflare: **Storage & Databases → Workers KV → Create a namespace**. שם: `tokens-game`.
+2. ב-Worker `ayelet-checkout`: **Settings → Bindings → Add → KV namespace**.
+   - Variable name: `GAME_KV`
+   - KV namespace: `tokens-game`
+   ולחצי **Deploy**.
+3. **Edit code**: הדביקי מחדש את כל התוכן של `checkout-worker/worker.js` (הגרסה החדשה כוללת את המשחק) ולחצי **Deploy**.
+4. בדיקה: פתחי את `https://ayelet-checkout.ayelet-12-6.workers.dev/game/record`. אמור להופיע `{"enabled":true,"record":null}`.
+
+המשחק לא קשור לחנות או ל-SUMIT ולא נוגע בהם. הוא רק משתמש באותו Worker, כי הוא כבר קיים. השיא מאומת בשרת: אי אפשר לשלוח תוצאה של יותר שניות ממה שבאמת עבר מאז תחילת המשחק.
+
+**למחוק או לאפס שם** (למשל שם לא ראוי): Workers KV → `tokens-game` → המפתח `record` → Delete. אחרי המחיקה השיא הבא שיושג נכנס מחדש.

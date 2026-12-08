@@ -1,0 +1,49 @@
+/* "נגמרו הטוקנים": a small catch game from the book. Everything is scoped to #game
+   so the site's own header, buttons and headings keep their look. */
+#game{--paper:#fffdf8;--ink:#2b2a38;--pink:#f4a9c8;--lime:#b7e04a;--blue:#2f55e0;--err:#e8457a;--warn:#ffd43b;--mute:#6d6a7c;
+  display:flex;flex-direction:column;height:calc(100svh - var(--site-header, 64px));min-height:440px;
+  background:var(--paper);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;
+  user-select:none;-webkit-user-select:none;border-bottom:2px solid var(--ink)}
+#game *{box-sizing:border-box;min-width:0}
+#game .g-head{display:flex;align-items:center;gap:16px;padding:10px max(4vw,16px) 8px;border-bottom:2px solid var(--ink)}
+#game h1{font:700 clamp(30px,6vw,44px)/1 "Amatic SC",Heebo,sans-serif;margin:0;white-space:nowrap;color:var(--ink)}
+#game .meter{flex:1}
+#game .bar{height:18px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}
+#game .fill{height:100%;width:100%;background:var(--lime);transition:background .2s}
+#game .fill.low{background:var(--err);animation:g-blink .5s steps(2) infinite}
+@keyframes g-blink{50%{opacity:.45}}
+#game .time{font:700 clamp(28px,5vw,40px)/1 "Amatic SC",Heebo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#game .stage{position:relative;flex:1;touch-action:none;overflow:hidden}
+#game canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#game .card{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));max-height:calc(100% - 16px);overflow:auto;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--pink);padding:18px 20px;text-align:center}
+#game .card[hidden]{display:none}
+#game .card h2{font:700 38px/1 "Amatic SC",Heebo,sans-serif;margin:0 0 8px;color:var(--ink)}
+#game .card p{margin:0 0 14px;color:var(--ink)}
+#game .toucan{display:block;width:min(200px,60%);height:auto;margin:-6px auto 6px;mix-blend-mode:multiply}
+#game button{font:700 18px Heebo,sans-serif;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:10px;padding:10px 26px;min-height:44px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+#game button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+#game button:focus-visible,#game input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#game button:disabled{opacity:.6;cursor:default}
+#game .legend{display:flex;justify-content:center;gap:18px;font-size:14px;margin:0 0 14px}
+#game .legend span{display:flex;align-items:center;gap:6px}
+#game .legend img{mix-blend-mode:multiply}
+#game .pz{font:700 16px Heebo,sans-serif;background:#fff;padding:0;width:44px;height:44px;min-height:44px;box-shadow:2px 2px 0 var(--ink);flex:none}
+#game .pz[hidden]{display:none}
+#game .small{font-size:13px;color:var(--mute);margin-top:10px}
+#game .world{font-weight:700;margin:0 0 12px}
+#game .world:empty{display:none}
+#game .rec{margin:0 0 14px;padding:12px;border:2px dashed var(--ink);border-radius:10px;background:#fdeef5}
+#game .rec[hidden]{display:none}
+#game .rec label{display:block;font-weight:700;margin-bottom:8px}
+#game .rec .row{display:flex;gap:8px}
+#game .rec input{flex:1;font:16px Heebo,sans-serif;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);min-height:44px;user-select:text;-webkit-user-select:text}
+#game .rec button{padding:8px 14px;font-size:16px}
+#game .rec .msg{margin:8px 0 0;font-size:14px;color:var(--err)}
+#game .rec .msg:empty{display:none}
+.game-about{padding-block:2rem 3rem;max-width:40rem}
+.game-about h2{font-size:1.4rem;margin:0 0 .5rem}
+@media (max-width:520px){
+  /* the title is in the intro card and the page title; on phones the token meter gets the room */
+  #game h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #game .g-head{gap:12px;padding-inline:16px}
+}
