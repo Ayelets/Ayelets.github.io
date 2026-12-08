@@ -18,7 +18,7 @@ const ro=new ResizeObserver(size);ro.observe(stage);
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 let best=0;try{best=+localStorage.getItem('tokens-best')||0}catch(e){}
 const P={x:0.5,face:1,tx:null};
-let paused=false,happy=0;const pz=document.getElementById('pz'),pauseEl=document.getElementById('pause');
+let paused=false,happy=0,gumNext=15;const pz=document.getElementById('pz'),pauseEl=document.getElementById('pause');
 let items=[],pops=[],tokens=100,t=0,running=false,last=0,spawnT=0,shake=0,bubble=null,keys={};
 const LINES_BUG=['אין באג ✅','זה פיצ\'ר','עובד אצלי','תשאל את הצ\'אט','למה כל הבאגים ההזויים עליי?','מה שלום המשימה?'];
 const LINES_TOK=['שפע','אני אלפא','10x','מיינדסט','עוד טוקן!','פרמפטת ושכחת','שייקספיר של פרומפטים'];
@@ -27,7 +27,7 @@ function wob(n,r){const a=[];for(let i=0;i<n;i++)a.push(r*(0.9+rnd()*0.2));retur
 function spawn(){
   const bugShare=Math.min(0.55,0.28+t/220);
   const bug=rnd()<bugShare;const r=Math.max(16,Math.min(W,H)*0.035);
-  const BK=['warn1','x1','bang','warn2','x2','x1','warn1','e404','win'];let kind='tok';if(!bug){const q=rnd();if(q<0.045)kind='gum';else if(q<0.13)kind=rnd()<0.5?'bamba':'snick';}if(bug){const q=rnd();kind=q<0.07?'boss':q<0.16?'win':BK[Math.floor(rnd()*8)];}
+  const BK=['warn1','x1','bang','warn2','x2','x1','warn1','e404','win'];let kind='tok';if(!bug){const q=rnd();if(t>=gumNext&&q<0.35){kind='gum';gumNext=t+25+rnd()*10;}else if(q<0.085)kind=rnd()<0.5?'bamba':'snick';}if(bug){const q=rnd();kind=q<0.07?'boss':q<0.16?'win':BK[Math.floor(rnd()*8)];}
   items.push({bug,kind,x:r+rnd()*(W-2*r),y:-r,r,vy:(H*0.22+rnd()*H*0.12)*(1+t/90),rot:rnd()*6,vr:(rnd()-.5)*2,w:wob(12,r)});
 }
 function blob(it){ctx.beginPath();for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,rr=it.w[i%12];const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();}
@@ -133,7 +133,7 @@ function step(now){
 function setPause(v){if(!running)return;paused=v;pauseEl.hidden=!v;pz.textContent=v?'▶':'❚❚';pz.setAttribute('aria-label',v?'המשך':'השהיה');if(v){document.getElementById('resume').focus();}else{last=performance.now();requestAnimationFrame(step);}}
 pz.onclick=()=>setPause(!paused);document.getElementById('resume').onclick=()=>setPause(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)setPause(true);});
-function start(){paused=false;happy=0;pauseEl.hidden=true;pz.hidden=false;pz.textContent='❚❚';items=[];pops=[];tokens=100;t=0;spawnT=0.3;bubble={text:'יאללה, מתחילים',c:C.ink,life:1.2};P.x=0.5;P.tx=null;intro.hidden=true;over.hidden=true;running=true;worldStart();track('game_start');last=performance.now();requestAnimationFrame(step);}
+function start(){paused=false;happy=0;gumNext=15+rnd()*5;pauseEl.hidden=true;pz.hidden=false;pz.textContent='❚❚';items=[];pops=[];tokens=100;t=0;spawnT=0.3;bubble={text:'יאללה, מתחילים',c:C.ink,life:1.2};P.x=0.5;P.tx=null;intro.hidden=true;over.hidden=true;running=true;worldStart();track('game_start');last=performance.now();requestAnimationFrame(step);}
 function end(){running=false;pz.hidden=true;tokens=0;happy=0;hud();const s=Math.floor(t);if(s>best){best=s;try{localStorage.setItem('tokens-best',best)}catch(e){}}
   document.getElementById('res').textContent='שרדת '+s+' שניות';
   document.getElementById('best').textContent=s>=best?'שיא אישי חדש. ההנהלה מתרשמת.':'השיא שלך: '+best+' שניות';
