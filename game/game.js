@@ -66,7 +66,7 @@ function step(now){
   const b=eshelBox();const hx=b.x+b.w*0.05,hw=b.w*0.9,hy=b.y+b.h*0.05,hh=b.h*0.55;
   items.forEach(it=>{it.y+=it.vy*dt;it.rot+=it.vr*dt;
     const hr=SNK[it.kind]?it.r*1.5:it.kind==='win'||it.kind==='boss'?it.r*2.2:it.bug?it.r:it.r*1.4;if(!it.dead&&it.x+hr>hx&&it.x-hr<hx+hw&&it.y+hr>hy&&it.y-hr<hy+hh){it.dead=true;
-      if(it.kind==='boss'){tokens-=30;shake=16;bubble={text:'כמעט סיימתי!',c:C.err,life:1.3};pops.push({text:'מה שלום המשימה?!',x:Math.min(Math.max(it.x,90),W-90),y:it.y-it.r*2,c:C.err,life:1.4},{text:'-30',x:it.x,y:it.y,c:C.err,life:1});}
+      if(it.kind==='boss'){tokens-=30;shake=16;bubble={text:'אני על זה',c:C.err,life:1.3};pops.push({text:'מה שלום המשימה?!',x:Math.min(Math.max(it.x,90),W-90),y:it.y-it.r*2,c:C.err,life:1.4},{text:'-30',x:it.x,y:it.y,c:C.err,life:1});}
       else if(it.bug){const pen=it.kind==='win'?32:22;tokens-=pen;shake=it.kind==='win'?16:10;bubble={text:LINES_BUG[Math.floor(rnd()*LINES_BUG.length)],c:C.err,life:1.1};pops.push({text:'-'+pen,x:it.x,y:it.y,c:C.err,life:1});}
       else if(it.kind==='gum'){happy=7;bubble={text:'האפי האוור!',c:'#d6337a',life:1.6};}else if(SNK[it.kind]){tokens=Math.min(100,tokens+30);bubble={text:'work hard snacks harder',c:C.ink,life:1.5};pops.push({text:'+30',x:it.x,y:it.y,c:'#5a8a00',life:1});}else{tokens=Math.min(100,tokens+12);if(rnd()<0.25)bubble={text:LINES_TOK[Math.floor(rnd()*LINES_TOK.length)],c:C.ink,life:0.9};pops.push({text:'+12',x:it.x,y:it.y,c:'#5a8a00',life:1});}}});
   items=items.filter(it=>!it.dead&&it.y-it.r<H);
