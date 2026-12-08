@@ -120,7 +120,7 @@ function step(now){
   items.forEach(it=>{it.y+=it.vy*dt;it.rot+=it.vr*dt;
     const hr=SNK[it.kind]?it.r*1.5:it.kind==='win'||it.kind==='boss'?it.r*2.2:it.bug?it.r:it.r*1.4;if(!it.dead&&it.x+hr>hx&&it.x-hr<hx+hw&&it.y+hr>hy&&it.y-hr<hy+hh&&!(it.bug&&happy>0)){it.dead=true;
       if(it.kind==='boss'){tokens-=32;shake=18;bubble=null;}
-      else if(it.bug){const warn=it.kind==='warn1'||it.kind==='warn2',pen=it.kind==='win'?32:warn?8:16;tokens-=pen;shake=it.kind==='win'?14:warn?5:10;bubble={text:LINES_BUG[Math.floor(rnd()*LINES_BUG.length)],c:C.err,life:1.1};pops.push({text:'-'+pen,x:it.x,y:it.y,c:C.err,life:1});}
+      else if(it.bug){const warn=it.kind==='warn1'||it.kind==='warn2',pen=it.kind==='win'?32:warn?8:16;tokens-=pen;shake=it.kind==='win'?18:warn?5:10;bubble={text:LINES_BUG[Math.floor(rnd()*LINES_BUG.length)],c:C.err,life:1.1};pops.push({text:'-'+pen,x:it.x,y:it.y,c:C.err,life:1});}
       else if(it.kind==='gum'){happy=8;gumNext=Math.max(gumNext,t+8+16);bubble={text:'האפי האוור!',c:'#d6337a',life:1.6};}else if(SNK[it.kind]){tokens=Math.min(MAXT,tokens+32);bubble={text:'work hard snacks harder',c:C.ink,life:1.5};pops.push({text:'+32',x:it.x,y:it.y,c:'#5a8a00',life:1});}else{tokens=Math.min(MAXT,tokens+16);if(rnd()<0.25)bubble={text:LINES_TOK[Math.floor(rnd()*LINES_TOK.length)],c:C.ink,life:0.9};pops.push({text:'+16',x:it.x,y:it.y,c:'#5a8a00',life:1});}}});
   items=items.filter(it=>!it.dead&&it.y-it.r<H);
   pops.forEach(p=>{p.y-=40*dt;p.life-=dt*1.2;});pops=pops.filter(p=>p.life>0);
