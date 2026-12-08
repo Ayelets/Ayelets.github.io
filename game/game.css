@@ -2,12 +2,14 @@
    so the site's own header, buttons and headings keep their look. */
 #game{--paper:#fffdf8;--ink:#2b2a38;--pink:#f4a9c8;--lime:#b7e04a;--blue:#2f55e0;--err:#e8457a;--warn:#ffd43b;--mute:#6d6a7c;
   --wall:#261c63;
-  height:calc(100svh - var(--site-header, 64px));min-height:440px;
+  display:flex;flex-direction:column;height:calc(100svh - var(--site-header, 64px));min-height:440px;
   background:var(--wall);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;
   user-select:none;-webkit-user-select:none;border-bottom:2px solid var(--ink)}
 #game *{box-sizing:border-box;min-width:0}
 /* the play area is a narrow column, the same on every screen; the dark walls fill the sides */
-#game .g-col{display:flex;flex-direction:column;height:100%;width:min(540px,100%);margin-inline:auto;background:var(--paper);border-inline:2px solid var(--ink)}
+#game .g-col{display:flex;flex-direction:column;flex:1;min-height:0;width:min(540px,100%);margin-inline:auto;background:var(--paper);border-inline:2px solid var(--ink)}
+/* a page cached from before .g-col existed gets the same column */
+#game>.g-head,#game>.stage{width:min(540px,100%);margin-inline:auto;background:var(--paper);border-inline:2px solid var(--ink)}
 #game .g-head{display:flex;align-items:center;gap:12px;padding:10px 16px 8px;border-bottom:2px solid var(--ink)}
 #game h1{font:700 34px/1 "Amatic SC",Heebo,sans-serif;margin:0;white-space:nowrap;color:var(--ink)}
 #game .meter{flex:1}
@@ -50,4 +52,4 @@
   #game h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   #game .g-head{gap:12px;padding-inline:16px}
 }
-@media (max-width:544px){#game .g-col{border-inline:0}}
+@media (max-width:544px){#game .g-col,#game>.g-head,#game>.stage{border-inline:0}}
