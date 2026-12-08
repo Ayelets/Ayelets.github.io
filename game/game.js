@@ -22,7 +22,7 @@ let paused=false,happy=0;const pz=document.getElementById('pz'),pauseEl=document
 let items=[],pops=[],tokens=100,t=0,running=false,last=0,spawnT=0,shake=0,bubble=null,keys={};
 const LINES_BUG=['אין באג ✅','זה פיצ\'ר','עובד אצלי','תשאל את הצ\'אט','למה כל הבאגים ההזויים עליי?','מה שלום המשימה?'];
 const LINES_TOK=['שפע','אני אלפא','10x','מיינדסט','עוד טוקן!','פרמפטת ושכחת','שייקספיר של פרומפטים'];
-function eshelBox(){const h=Math.min(H*0.42,340),w=h*336/640;const cx=P.x*W;return{x:cx-w/2,y:H-h-8,w,h};}
+function eshelBox(){const h=Math.min(H*0.32,260),w=h*336/640;const cx=P.x*W;return{x:cx-w/2,y:H-h-8,w,h};}
 function wob(n,r){const a=[];for(let i=0;i<n;i++)a.push(r*(0.9+rnd()*0.2));return a;}
 function spawn(){
   const bugShare=Math.min(0.55,0.28+t/220);
@@ -45,18 +45,17 @@ function drawEshel(){
   const b=eshelBox();ctx.save();ctx.globalCompositeOperation='multiply';
   const iw=img.naturalWidth||1,ih=img.naturalHeight||1,cut=0.546,tt=running?t:0;const bob=running?Math.sin(tt*26)*1.6:0;ctx.drawImage(img,0,ih*cut,iw,ih*(1-cut),b.x,b.y+b.h*cut,b.w,b.h*(1-cut));ctx.drawImage(img,0,0,iw,ih*cut+1,b.x,b.y+bob,b.w,b.h*cut+1);ctx.globalCompositeOperation='source-over';if(running){const side=Math.floor(tt*7)%2,phase=(tt*7)%1;if(phase<0.6){const sx=side?b.x+b.w*0.31:b.x+b.w*0.87,sy=b.y+b.h*cut-4;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.lineCap='round';ctx.globalAlpha=1-phase/0.6;for(const a of[-0.7,0,0.7]){ctx.beginPath();ctx.moveTo(sx+Math.sin(a)*8,sy-Math.cos(a)*8);ctx.lineTo(sx+Math.sin(a)*15,sy-Math.cos(a)*15);ctx.stroke();}ctx.globalAlpha=1;}}
   ctx.restore();
-  if(bubble){ctx.save();ctx.font='700 17px Heebo,sans-serif';const tw=ctx.measureText(bubble.text).width+24;const bx=Math.min(Math.max(b.x+b.w/2,tw/2+8),W-tw/2-8),by=b.y-14;ctx.fillStyle='#fff';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx-tw/2,by-34,tw,30,15);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(bx-6,by-5);ctx.lineTo(bx+2,by+6);ctx.lineTo(bx+8,by-5);ctx.fill();ctx.fillStyle=bubble.c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(bubble.text,bx,by-19);ctx.restore();}
+  if(bubble&&!(bubble.delay>0)){ctx.save();ctx.font='700 17px Heebo,sans-serif';const tw=ctx.measureText(bubble.text).width+24;const bx=Math.min(Math.max(b.x+b.w/2,tw/2+8),W-tw/2-8),by=b.y-14;ctx.fillStyle='#fff';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx-tw/2,by-34,tw,30,15);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(bx-6,by-5);ctx.lineTo(bx+2,by+6);ctx.lineTo(bx+8,by-5);ctx.fill();ctx.fillStyle=bubble.c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(bubble.text,bx,by-19);ctx.restore();}
 }
-function drawPaper(){ctx.fillStyle=C.paper;ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,H-6);ctx.lineTo(W,H-6);ctx.stroke();}
+function drawPaper(){ctx.fillStyle=C.paper;ctx.fillRect(0,0,W,H);}
 function render(){
   ctx.save();if(shake>0){ctx.translate((rnd()-.5)*shake,(rnd()-.5)*shake);}
   drawPaper();items.forEach(drawItem);drawEshel();
   pops.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.direction=/[א-ת]/.test(p.text)?'rtl':'ltr';ctx.font='700 22px Heebo,sans-serif';ctx.fillStyle=p.c;ctx.textAlign='center';ctx.fillText(p.text,p.x,p.y);ctx.restore();});
-  if(happy>0){ctx.save();ctx.font='700 20px Heebo,sans-serif';ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#d6337a';ctx.fillText('האפי האוור! '+Math.ceil(happy),W/2,34);ctx.font='500 13px Heebo,sans-serif';ctx.fillStyle=C.ink;ctx.fillText('הטוקנים לא יורדים',W/2,54);ctx.restore();}
+  if(happy>0){ctx.save();ctx.fillStyle='#e8679b';const hw=W*Math.max(0,happy)/7;ctx.fillRect(W-hw,0,hw,6);ctx.restore();}
   ctx.restore();
 }
-function hud(){const v=Math.max(0,tokens);fillEl.style.width=v+'%';fillEl.classList.toggle('low',v<25);tkEl.setAttribute('aria-valuenow',Math.ceil(v));const s=Math.floor(t);timeEl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function hud(){const v=Math.max(0,tokens);fillEl.style.width=v+'%';fillEl.classList.toggle('low',v<25&&!(happy>0));fillEl.classList.toggle('happy',happy>0);tkEl.setAttribute('aria-valuenow',Math.ceil(v));const s=Math.floor(t);timeEl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function step(now){
   if(!running||paused)return;const dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
   const drain=5+t*0.12;if(happy>0)happy-=dt;else tokens-=drain*dt;
@@ -65,13 +64,13 @@ function step(now){
   if(P.tx!==null){const d=P.tx-P.x;if(Math.abs(d)>0.002)P.face=d>0?1:-1;P.x+=d*Math.min(1,dt*18);}
   const b=eshelBox();const hx=b.x+b.w*0.05,hw=b.w*0.9,hy=b.y+b.h*0.05,hh=b.h*0.55;
   items.forEach(it=>{it.y+=it.vy*dt;it.rot+=it.vr*dt;
-    const hr=SNK[it.kind]?it.r*1.5:it.kind==='win'||it.kind==='boss'?it.r*2.2:it.bug?it.r:it.r*1.4;if(!it.dead&&it.x+hr>hx&&it.x-hr<hx+hw&&it.y+hr>hy&&it.y-hr<hy+hh){it.dead=true;
-      if(it.kind==='boss'){tokens-=30;shake=16;bubble={text:'אני על זה',c:C.err,life:1.3};pops.push({text:'מה שלום המשימה?!',x:Math.min(Math.max(it.x,90),W-90),y:it.y-it.r*2,c:C.err,life:1.4},{text:'-30',x:it.x,y:it.y,c:C.err,life:1});}
+    const hr=SNK[it.kind]?it.r*1.5:it.kind==='win'||it.kind==='boss'?it.r*2.2:it.bug?it.r:it.r*1.4;if(!it.dead&&it.x+hr>hx&&it.x-hr<hx+hw&&it.y+hr>hy&&it.y-hr<hy+hh&&!(it.bug&&happy>0)){it.dead=true;
+      if(it.kind==='boss'){tokens-=30;shake=16;bubble=null;}
       else if(it.bug){const pen=it.kind==='win'?32:22;tokens-=pen;shake=it.kind==='win'?16:10;bubble={text:LINES_BUG[Math.floor(rnd()*LINES_BUG.length)],c:C.err,life:1.1};pops.push({text:'-'+pen,x:it.x,y:it.y,c:C.err,life:1});}
       else if(it.kind==='gum'){happy=7;bubble={text:'האפי האוור!',c:'#d6337a',life:1.6};}else if(SNK[it.kind]){tokens=Math.min(100,tokens+30);bubble={text:'work hard snacks harder',c:C.ink,life:1.5};pops.push({text:'+30',x:it.x,y:it.y,c:'#5a8a00',life:1});}else{tokens=Math.min(100,tokens+12);if(rnd()<0.25)bubble={text:LINES_TOK[Math.floor(rnd()*LINES_TOK.length)],c:C.ink,life:0.9};pops.push({text:'+12',x:it.x,y:it.y,c:'#5a8a00',life:1});}}});
   items=items.filter(it=>!it.dead&&it.y-it.r<H);
   pops.forEach(p=>{p.y-=40*dt;p.life-=dt*1.2;});pops=pops.filter(p=>p.life>0);
-  if(bubble){bubble.life-=dt;if(bubble.life<=0)bubble=null;}
+  if(bubble){if(bubble.delay>0)bubble.delay-=dt;else{bubble.life-=dt;if(bubble.life<=0)bubble=null;}}
   shake=Math.max(0,shake-dt*40);
   render();hud();
   if(tokens<=0)return end();
@@ -81,7 +80,7 @@ function setPause(v){if(!running)return;paused=v;pauseEl.hidden=!v;pz.textConten
 pz.onclick=()=>setPause(!paused);document.getElementById('resume').onclick=()=>setPause(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)setPause(true);});
 function start(){paused=false;happy=0;pauseEl.hidden=true;pz.hidden=false;pz.textContent='❚❚';items=[];pops=[];tokens=100;t=0;spawnT=0.3;bubble={text:'יאללה, מתחילים',c:C.ink,life:1.2};P.x=0.5;P.tx=null;intro.hidden=true;over.hidden=true;running=true;worldStart();track('game_start');last=performance.now();requestAnimationFrame(step);}
-function end(){running=false;pz.hidden=true;tokens=0;hud();const s=Math.floor(t);if(s>best){best=s;try{localStorage.setItem('tokens-best',best)}catch(e){}}
+function end(){running=false;pz.hidden=true;tokens=0;happy=0;hud();const s=Math.floor(t);if(s>best){best=s;try{localStorage.setItem('tokens-best',best)}catch(e){}}
   document.getElementById('res').textContent='שרדת '+s+' שניות';
   document.getElementById('best').textContent=s>=best?'שיא אישי חדש. ההנהלה מתרשמת.':'השיא שלך: '+best+' שניות';
   bubble={text:'...',c:C.ink,life:99};render();over.hidden=false;document.getElementById('again').focus();

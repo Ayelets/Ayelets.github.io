@@ -4,7 +4,7 @@
   --wall:#261c63;
   display:flex;flex-direction:column;height:calc(100svh - var(--site-header, 64px));min-height:440px;
   background:var(--wall);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;
-  user-select:none;-webkit-user-select:none;border-bottom:2px solid var(--ink)}
+  user-select:none;-webkit-user-select:none}
 #game *{box-sizing:border-box;min-width:0}
 /* the play area is a narrow column, the same on every screen; the dark walls fill the sides */
 #game .g-col{display:flex;flex-direction:column;flex:1;min-height:0;width:min(540px,100%);margin-inline:auto;background:var(--paper);border-inline:2px solid var(--ink)}
@@ -15,6 +15,7 @@
 #game .meter{flex:1}
 #game .bar{height:14px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}
 #game .fill{height:100%;width:100%;background:var(--lime);transition:background .2s}
+#game .fill.happy{background:#e8679b}
 #game .fill.low{background:var(--err);animation:g-blink .5s steps(2) infinite}
 @keyframes g-blink{50%{opacity:.45}}
 #game .time{font:600 20px/1 Heebo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
