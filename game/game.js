@@ -51,7 +51,7 @@ function render(){
   ctx.save();if(shake>0){ctx.translate((rnd()-.5)*shake,(rnd()-.5)*shake);}
   drawPaper();items.forEach(drawItem);drawEshel();
   pops.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.direction=/[א-ת]/.test(p.text)?'rtl':'ltr';ctx.font='700 22px Heebo,sans-serif';ctx.fillStyle=p.c;ctx.textAlign='center';ctx.fillText(p.text,p.x,p.y);ctx.restore();});
-  if(happy>0){ctx.save();ctx.font='700 '+Math.min(64,W*0.12)+'px "Amatic SC",Heebo,sans-serif';ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#d6337a';ctx.globalAlpha=0.85;ctx.fillText('האפי האוור! '+Math.ceil(happy),W/2,Math.min(80,H*0.12));ctx.font='600 15px Heebo,sans-serif';ctx.fillStyle=C.ink;ctx.fillText('הטוקנים לא יורדים',W/2,Math.min(80,H*0.12)+24);ctx.restore();}
+  if(happy>0){ctx.save();ctx.font='700 20px Heebo,sans-serif';ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#d6337a';ctx.fillText('האפי האוור! '+Math.ceil(happy),W/2,34);ctx.font='500 13px Heebo,sans-serif';ctx.fillStyle=C.ink;ctx.fillText('הטוקנים לא יורדים',W/2,54);ctx.restore();}
   ctx.restore();
 }
 function hud(){const v=Math.max(0,tokens);fillEl.style.width=v+'%';fillEl.classList.toggle('low',v<25);tkEl.setAttribute('aria-valuenow',Math.ceil(v));const s=Math.floor(t);timeEl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -65,7 +65,7 @@ function step(now){
   items.forEach(it=>{it.y+=it.vy*dt;it.rot+=it.vr*dt;
     const hr=SNK[it.kind]?it.r*1.5:it.kind==='win'?it.r*2.2:it.bug?it.r:it.r*1.4;if(!it.dead&&it.x+hr>hx&&it.x-hr<hx+hw&&it.y+hr>hy&&it.y-hr<hy+hh){it.dead=true;
       if(it.bug){const pen=it.kind==='win'?32:22;tokens-=pen;shake=it.kind==='win'?16:10;bubble={text:LINES_BUG[Math.floor(rnd()*LINES_BUG.length)],c:C.err,life:1.1};pops.push({text:'-'+pen,x:it.x,y:it.y,c:C.err,life:1});}
-      else if(it.kind==='gum'){happy=7;bubble={text:'האפי האוור!',c:'#d6337a',life:1.6};pops.push({text:'האפי האוור!',x:it.x,y:it.y,c:'#d6337a',life:1.2});}else if(SNK[it.kind]){tokens=Math.min(100,tokens+30);bubble={text:'work hard snacks harder',c:C.ink,life:1.5};pops.push({text:'+30',x:it.x,y:it.y,c:'#5a8a00',life:1});}else{tokens=Math.min(100,tokens+12);if(rnd()<0.25)bubble={text:LINES_TOK[Math.floor(rnd()*LINES_TOK.length)],c:C.ink,life:0.9};pops.push({text:'+12',x:it.x,y:it.y,c:'#5a8a00',life:1});}}});
+      else if(it.kind==='gum'){happy=7;bubble={text:'האפי האוור!',c:'#d6337a',life:1.6};}else if(SNK[it.kind]){tokens=Math.min(100,tokens+30);bubble={text:'work hard snacks harder',c:C.ink,life:1.5};pops.push({text:'+30',x:it.x,y:it.y,c:'#5a8a00',life:1});}else{tokens=Math.min(100,tokens+12);if(rnd()<0.25)bubble={text:LINES_TOK[Math.floor(rnd()*LINES_TOK.length)],c:C.ink,life:0.9};pops.push({text:'+12',x:it.x,y:it.y,c:'#5a8a00',life:1});}}});
   items=items.filter(it=>!it.dead&&it.y-it.r<H);
   pops.forEach(p=>{p.y-=40*dt;p.life-=dt*1.2;});pops=pops.filter(p=>p.life>0);
   if(bubble){bubble.life-=dt;if(bubble.life<=0)bubble=null;}
