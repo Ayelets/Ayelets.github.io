@@ -15,7 +15,6 @@
 #game .meter{flex:1}
 #game .bar{height:14px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}
 #game .fill{height:100%;width:100%;background:var(--lime);transition:background .2s}
-#game .fill.happy{background:#e8679b}
 #game .fill.low{background:var(--err);animation:g-blink .5s steps(2) infinite}
 @keyframes g-blink{50%{opacity:.45}}
 #game .time{font:600 20px/1 Heebo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
