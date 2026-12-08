@@ -8,7 +8,7 @@ const fillEl=document.getElementById('fill'),tkEl=document.getElementById('tk'),
 const intro=document.getElementById('intro'),over=document.getElementById('over');
 const $=id=>document.getElementById(id);
 const C={ink:'#2b2a38',lime:'#b7e04a',err:'#e8457a',warn:'#ffd43b',blue:'#2f55e0',pink:'#f4a9c8',paper:'#fffdf8'};
-const img=new Image();img.src=ESHEL;const BUGS={"warn1": ["/game/img/warn1.jpg", 84, 94], "x1": ["/game/img/x1.jpg", 111, 118], "bang": ["/game/img/bang.jpg", 81, 90], "warn2": ["/game/img/warn2.jpg", 119, 119], "x2": ["/game/img/x2.jpg", 84, 92], "e404": ["/game/img/e404.jpg", 123, 73], "win": ["/game/img/win.jpg", 290, 185]};const bugImg={};for(const k in BUGS){const im=new Image();im.src=BUGS[k][0];bugImg[k]=im;}
+const img=new Image();img.src=ESHEL;const BUGS={"warn1": ["/game/img/warn1.jpg", 84, 94], "x1": ["/game/img/x1.jpg", 111, 118], "bang": ["/game/img/bang.jpg", 81, 90], "warn2": ["/game/img/warn2.jpg", 119, 119], "x2": ["/game/img/x2.jpg", 84, 92], "e404": ["/game/img/e404.jpg", 123, 73], "win": ["/game/img/win.jpg", 290, 185]};const bugImg={};for(const k in BUGS){const im=new Image();im.src=BUGS[k][0];bugImg[k]=im;if(k==='win')im.onload=()=>{buildWinHalo();if(!running)pose();};}
 const SNK={"bamba": ["/game/img/bamba.jpg", 71, 130], "snick": ["/game/img/snick.jpg", 41, 130], "gum": ["/game/img/gum.jpg", 80, 130]};for(const k in SNK){const im=new Image();im.src=SNK[k][0];bugImg[k]=im;BUGS[k]=SNK[k];if(k==='gum')im.onload=()=>{buildGumHalo();if(!running)pose();};}
 const boss=[1,2].map(n=>{const im=new Image();im.src='/game/img/boss'+n+'.jpg';im.onload=()=>{if(!running)pose();};return im;});
 const tok=new Image();tok.src='/game/img/token.jpg';
@@ -36,7 +36,8 @@ function drawItem(it){
   const r=it.r;
   if(it.kind==='tok'){const th=r*3.4,tw=th*153/242;ctx.globalCompositeOperation='multiply';ctx.drawImage(tok,-tw/2,-th/2,tw,th);ctx.globalCompositeOperation='source-over';}
   else if(it.kind==='boss'){const bh=r*5,bw=bh*190/218,fr=boss[Math.floor((running?t:0)*5+it.rot)%2];ctx.globalCompositeOperation='multiply';ctx.drawImage(fr,-bw/2,-bh/2,bw,bh);ctx.globalCompositeOperation='source-over';}
-  else if(bugImg[it.kind]){const [,bw,bh]=BUGS[it.kind];const s=(it.kind==='win'?r*5.2:it.kind==='e404'?r*3.2:SNK[it.kind]?r*3.1:r*2.3)/Math.max(bw,bh);const gh=it.kind==='gum'&&gumHalo;if(gh)glowBehind(gh,-bw*s/2,-bh*s/2,bw*s,0.85);ctx.globalCompositeOperation='multiply';ctx.drawImage(bugImg[it.kind],-bw*s/2,-bh*s/2,bw*s,bh*s);if(gh){sheenOn(gh,-bw*s/2,-bh*s/2,bw*s,bh*s,0.5);const f=((running?t:0)*0.9+it.rot)%1,e=Math.sin(f*Math.PI),sz=4.5*e,pt=gh.pts[(Math.floor((running?t:0)*0.9+it.rot)*7919)%gh.pts.length],x=-bw*s/2+bw*s*pt[0],y=-bh*s/2+bh*s*pt[1];ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=0.85*e;ctx.fillStyle='#fff';ctx.shadowColor='hsl('+(((running?t:0)*60)%360)+',90%,72%)';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(x,y-sz);ctx.quadraticCurveTo(x,y,x+sz,y);ctx.quadraticCurveTo(x,y,x,y+sz);ctx.quadraticCurveTo(x,y,x-sz,y);ctx.quadraticCurveTo(x,y,x,y-sz);ctx.fill();ctx.restore();}ctx.globalCompositeOperation='source-over';}
+  else if(bugImg[it.kind]){const [,bw,bh]=BUGS[it.kind];const s=(it.kind==='win'?r*5.2:it.kind==='e404'?r*3.2:SNK[it.kind]?r*3.1:r*2.3)/Math.max(bw,bh);const gh=it.kind==='gum'&&gumHalo;if(gh)glowBehind(gh,-bw*s/2,-bh*s/2,bw*s,0.85);
+    if(it.kind==='win'){const tt=(running?t:0)+it.rot;ctx.translate(Math.sin(tt*47)*1.6,Math.sin(tt*31)*1.1);if(winHalo)glowBehind(winHalo,-bw*s/2,-bh*s/2,bw*s,0.45+0.45*Math.abs(Math.sin(tt*5)),'#ff2d55');}ctx.globalCompositeOperation='multiply';ctx.drawImage(bugImg[it.kind],-bw*s/2,-bh*s/2,bw*s,bh*s);if(gh){sheenOn(gh,-bw*s/2,-bh*s/2,bw*s,bh*s,0.5);const f=((running?t:0)*0.9+it.rot)%1,e=Math.sin(f*Math.PI),sz=4.5*e,pt=gh.pts[(Math.floor((running?t:0)*0.9+it.rot)*7919)%gh.pts.length],x=-bw*s/2+bw*s*pt[0],y=-bh*s/2+bh*s*pt[1];ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=0.85*e;ctx.fillStyle='#fff';ctx.shadowColor='hsl('+(((running?t:0)*60)%360)+',90%,72%)';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(x,y-sz);ctx.quadraticCurveTo(x,y,x+sz,y);ctx.quadraticCurveTo(x,y,x,y+sz);ctx.quadraticCurveTo(x,y,x-sz,y);ctx.quadraticCurveTo(x,y,x,y-sz);ctx.fill();ctx.restore();}ctx.globalCompositeOperation='source-over';}
   else if(it.kind==='x'){blob(it);ctx.fillStyle=C.err;ctx.fill();ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=r*0.22;ctx.lineCap='round';const k=r*0.38;ctx.beginPath();ctx.moveTo(-k,-k);ctx.lineTo(k,k);ctx.moveTo(k,-k);ctx.lineTo(-k,k);ctx.stroke();}
   else{ctx.beginPath();ctx.moveTo(0,-r*1.05);ctx.lineTo(r*1.05,r*0.8);ctx.lineTo(-r*1.05,r*0.8);ctx.closePath();ctx.fillStyle=C.warn;ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.font=`700 ${r*0.95}px Heebo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,r*0.2);}
   ctx.restore();
@@ -68,13 +69,14 @@ function makeHalo(img){try{const iw=img.naturalWidth,ih=img.naturalHeight,m=docu
   const pts=[];for(let y=6;y<ih-6;y+=7)for(let x=6;x<iw-6;x+=7)if(!out[y*iw+x])pts.push([x/iw,y/ih]);
   return {c:h,m,P,pts};}catch(e){return null;}}
 function buildHalo(){halo=makeHalo(img);}
-let gumHalo=null;
+let gumHalo=null,winHalo=null;
+function buildWinHalo(){const g=bugImg.win;if(g&&g.complete&&g.naturalWidth&&!winHalo)winHalo=makeHalo(g);}
 function buildGumHalo(){const g=bugImg.gum;if(g&&g.complete&&g.naturalWidth&&!gumHalo)gumHalo=makeHalo(g);}
 const off2=document.createElement('canvas'),ox2=off2.getContext('2d');
 const offG=document.createElement('canvas'),oxG=offG.getContext('2d'),offG2=document.createElement('canvas'),oxG2=offG2.getContext('2d');
 // the same holographic look for any small drawing (used for the gumball): halo behind, sheen on top
-function glowBehind(hl,x,y,w,a){const sc=w/(hl.c.width-2*hl.P),ow=Math.ceil(hl.c.width*sc),oh=Math.ceil(hl.c.height*sc);if(offG.width!==ow||offG.height!==oh){offG.width=ow;offG.height=oh;}
-  oxG.globalCompositeOperation='source-over';oxG.clearRect(0,0,ow,oh);oxG.drawImage(hl.c,0,0,ow,oh);oxG.globalCompositeOperation='source-in';oxG.fillStyle=rainbow(oxG,ow,oh);oxG.fillRect(0,0,ow,oh);
+function glowBehind(hl,x,y,w,a,col){const sc=w/(hl.c.width-2*hl.P),ow=Math.ceil(hl.c.width*sc),oh=Math.ceil(hl.c.height*sc);if(offG.width!==ow||offG.height!==oh){offG.width=ow;offG.height=oh;}
+  oxG.globalCompositeOperation='source-over';oxG.clearRect(0,0,ow,oh);oxG.drawImage(hl.c,0,0,ow,oh);oxG.globalCompositeOperation='source-in';oxG.fillStyle=col||rainbow(oxG,ow,oh);oxG.fillRect(0,0,ow,oh);
   ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;ctx.drawImage(offG,x-hl.P*sc,y-hl.P*sc);ctx.restore();}
 function sheenOn(hl,x,y,w,h,a){const W2=Math.ceil(w),H2=Math.ceil(h);if(offG2.width!==W2||offG2.height!==H2){offG2.width=W2;offG2.height=H2;}
   oxG2.globalCompositeOperation='source-over';oxG2.clearRect(0,0,W2,H2);oxG2.drawImage(hl.m,0,0,W2,H2);oxG2.globalCompositeOperation='source-in';oxG2.fillStyle=sheen(oxG2,W2,H2);oxG2.fillRect(0,0,W2,H2);
