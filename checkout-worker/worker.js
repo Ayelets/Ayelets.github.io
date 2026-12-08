@@ -85,6 +85,7 @@ export default {
     } catch (err) {
       if (err instanceof UserError) return reply({ error: err.message }, 400);
       console.error(err);
+      if (url.pathname.startsWith('/game/')) return reply({ error: 'השיא העולמי לא זמין כרגע. נסו שוב.' }, 502);
       return reply({ error: 'לא ניתן לפתוח את דף התשלום כרגע. נסו שוב מאוחר יותר או צרו קשר.' }, 502);
     }
   },
@@ -219,6 +220,7 @@ async function gameRecord(env) {
 // A start time signed by the worker. A record is accepted only if at least that many
 // seconds really passed since the game started, so nobody can post a made-up score in one request.
 async function gameStart(env) {
+  if (!env.GAME_KV) throw new UserError('השיא העולמי עוד לא מחובר');
   const t = Date.now();
   return { t, sig: await gameSign(env, t) };
 }
@@ -243,18 +245,18 @@ async function gameSubmit(body, env) {
   return { ok: true, record };
 }
 
-// HMAC of the start time. The key is GAME_SECRET if set, otherwise one derived from
-// SUMIT_API_KEY (the API key itself never leaves the worker).
+// HMAC of the start time, with a random key the worker creates once and keeps in GAME_KV.
+// It has nothing to do with the shop or SUMIT.
 async function gameSign(env, t) {
-  const base = env.GAME_SECRET || env.SUMIT_API_KEY;
-  if (!base) throw new Error('GAME_SECRET is not set');
+  let secret = await env.GAME_KV.get('secret');
+  if (!secret) {
+    secret = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await env.GAME_KV.put('secret', secret);
+  }
   const enc = new TextEncoder();
-  const hmac = async (key, msg) => {
-    const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
-  };
-  const key = await hmac(enc.encode(base), 'tokens-game-v1');
-  return [...await hmac(key, 'start:' + t)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode('start:' + t)));
+  return [...sig].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function clean(v) { return String(v == null ? '' : v).trim().slice(0, 200); }
