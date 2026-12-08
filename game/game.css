@@ -15,7 +15,9 @@
 #game .meter{flex:1}
 #game .bar{height:14px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}
 #game .fill{height:100%;width:100%;background:var(--lime);transition:background .2s}
-#game .fill.happy{background:#e8679b}
+/* happy hour: a soft, shifting holographic shimmer, not an alarm colour */
+#game .fill.happy{background:linear-gradient(90deg,#ffc2ea,#d9c8ff,#b8ecff,#d4f7c9,#fff0b8,#ffc2ea,#d9c8ff);background-size:300% 100%;animation:g-holo 2.4s linear infinite;box-shadow:inset 0 0 6px rgba(255,255,255,.9)}
+@keyframes g-holo{to{background-position:-150% 0}}
 #game .fill.low{background:var(--err);animation:g-blink .5s steps(2) infinite}
 @keyframes g-blink{50%{opacity:.45}}
 #game .time{font:600 20px/1 Heebo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
