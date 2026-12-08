@@ -56,8 +56,13 @@ function buildHalo(){try{const iw=img.naturalWidth,ih=img.naturalHeight,m=docume
   for(let x=0;x<iw;x++)q.push(x,(ih-1)*iw+x);for(let y=0;y<ih;y++)q.push(y*iw,y*iw+iw-1);
   while(q.length){const p=q.pop();if(out[p]||ink[p])continue;out[p]=1;const x=p%iw;if(x>0)q.push(p-1);if(x<iw-1)q.push(p+1);if(p>=iw)q.push(p-iw);if(p<N-iw)q.push(p+iw);}
   for(let p=0;p<N;p++){a[4*p]=a[4*p+1]=a[4*p+2]=0;a[4*p+3]=out[p]?0:255;}mx.putImageData(d,0,0);
-  const P=34,h=document.createElement('canvas');h.width=iw+2*P;h.height=ih+2*P;const hx=h.getContext('2d');
-  hx.globalAlpha=0.07;for(let rr=15;rr>=1;rr--){for(let k=0;k<24;k++){const an=(k+rr*0.37)/24*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*rr,P+Math.sin(an)*rr);}}hx.globalAlpha=1;
+  const P=44,h0=document.createElement('canvas');h0.width=iw+2*P;h0.height=ih+2*P;const h0x=h0.getContext('2d');
+  // many faint rings: strongest at the outline, fading to nothing outward
+  for(let rr=17;rr>=1;rr--){h0x.globalAlpha=0.03+0.07*Math.pow(1-rr/17,1.5);for(let k=0;k<24;k++){const an=(k+rr*0.37)/24*Math.PI*2;h0x.drawImage(m,P+Math.cos(an)*rr,P+Math.sin(an)*rr);}}
+  const h=document.createElement('canvas');h.width=h0.width;h.height=h0.height;const hx=h.getContext('2d');
+  hx.filter='blur(3px)';hx.drawImage(h0,0,0);hx.filter='none';if(hx.filter!=='none'||!('filter' in hx))hx.drawImage(h0,0,0);
+  // keep it attached to the outline
+  for(let rr=6;rr>=1;rr--){hx.globalAlpha=0.1;for(let k=0;k<20;k++){const an=(k+rr*0.37)/20*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*rr,P+Math.sin(an)*rr);}}hx.globalAlpha=1;
   // cut the figure out of the glow, a few pixels inside its edge, so no pale paper rim shows between them
   {const R=4,t1=new Uint8Array(N),o2=new Uint8Array(N);for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const xx=x+k;if(xx>=0&&xx<iw&&out[y*iw+xx])v=1;}t1[y*iw+x]=v;}
    for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const yy=y+k;if(yy>=0&&yy<ih&&t1[yy*iw+x])v=1;}o2[y*iw+x]=v;}
