@@ -35,7 +35,7 @@ function drawItem(it){
   ctx.save();ctx.translate(it.x,it.y);ctx.rotate(Math.sin(it.rot)*0.25);ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.strokeStyle=C.ink;
   const r=it.r;
   if(it.kind==='gum'){const R=r*1.9,cols=['#ffc2ea','#d9c8ff','#b8ecff','#d4f7c9','#fff0b8'],k=Math.floor(((running?t:0)+it.rot)*0.8);ctx.save();ctx.globalAlpha=0.6;
-    const g=ctx.createRadialGradient(0,0,r*0.5,0,0,R);g.addColorStop(0,cols[k%5]+'aa');g.addColorStop(0.6,cols[(k+2)%5]+'55');g.addColorStop(1,'rgba(255,255,255,0)');
+    const g=ctx.createRadialGradient(0,0,r*0.5,0,0,R);g.addColorStop(0,'hsla('+(((running?t:0)*140)%360)+',95%,75%,.7)');g.addColorStop(0.6,'hsla('+(((running?t:0)*140+120)%360)+',95%,75%,.35)');g.addColorStop(1,'rgba(255,255,255,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();ctx.restore();}
   if(it.kind==='tok'){const th=r*3.4,tw=th*153/242;ctx.globalCompositeOperation='multiply';ctx.drawImage(tok,-tw/2,-th/2,tw,th);ctx.globalCompositeOperation='source-over';}
   else if(it.kind==='boss'){const bh=r*5,bw=bh*190/218,fr=boss[Math.floor((running?t:0)*5+it.rot)%2];ctx.globalCompositeOperation='multiply';ctx.drawImage(fr,-bw/2,-bh/2,bw,bh);ctx.globalCompositeOperation='source-over';}
@@ -44,12 +44,31 @@ function drawItem(it){
   else{ctx.beginPath();ctx.moveTo(0,-r*1.05);ctx.lineTo(r*1.05,r*0.8);ctx.lineTo(-r*1.05,r*0.8);ctx.closePath();ctx.fillStyle=C.warn;ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.font=`700 ${r*0.95}px Heebo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,r*0.2);}
   ctx.restore();
 }
+// happy hour glow: a rainbow rim around Eshel's own outline (upper body, above the monitor)
+let halo=null;const off=document.createElement('canvas'),ox=off.getContext('2d');
+function buildHalo(){try{const iw=img.naturalWidth,ih=img.naturalHeight,cy=Math.round(ih*0.546),m=document.createElement('canvas');m.width=iw;m.height=cy;const mx=m.getContext('2d');mx.drawImage(img,0,0);
+  const d=mx.getImageData(0,0,iw,cy),a=d.data,N=iw*cy,ink=new Uint8Array(N),out=new Uint8Array(N),q=[];
+  for(let p=0;p<N;p++)ink[p]=Math.min(a[4*p],a[4*p+1],a[4*p+2])<225?1:0;
+  // close small gaps in the pencil lines (sketchy arm lines) so the inside stays inside
+  {const R=4,t1=new Uint8Array(N);for(let y=0;y<cy;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const xx=x+k;if(xx>=0&&xx<iw&&ink[y*iw+xx])v=1;}t1[y*iw+x]=v;}
+   for(let y=0;y<cy;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const yy=y+k;if(yy>=0&&yy<cy&&t1[yy*iw+x])v=1;}ink[y*iw+x]=v;}}
+  // everything not reachable from the edge is inside Eshel: fill it so the rim stays outside
+  for(let x=0;x<iw;x++)q.push(x);for(let y=0;y<cy;y++){q.push(y*iw,y*iw+iw-1);}
+  while(q.length){const p=q.pop();if(out[p]||ink[p])continue;out[p]=1;const x=p%iw;if(x>0)q.push(p-1);if(x<iw-1)q.push(p+1);if(p>=iw)q.push(p-iw);if(p<N-iw)q.push(p+iw);}
+  for(let p=0;p<N;p++){a[4*p]=a[4*p+1]=a[4*p+2]=0;a[4*p+3]=out[p]?0:255;}mx.putImageData(d,0,0);
+  const P=18,h=document.createElement('canvas');h.width=iw+2*P;h.height=cy+2*P;const hx=h.getContext('2d');for(let k=0;k<24;k++){const an=k/24*Math.PI*2;for(const rr of[4,8,12])hx.drawImage(m,P+Math.cos(an)*rr,P+Math.sin(an)*rr);}
+  hx.globalCompositeOperation='destination-out';hx.drawImage(m,P,P);hx.fillRect(0,P+cy-16,h.width,h.height);
+  halo={c:h,P};}catch(e){halo=null;}}
 function drawEshel(){
   const b=eshelBox();
-  if(happy>0){const cx=b.x+b.w/2,cy=b.y+b.h*0.42,R=b.h*0.5,cols=['#ffc2ea','#d9c8ff','#b8ecff','#d4f7c9','#fff0b8'],k=Math.floor(t*0.8);
-    ctx.save();ctx.globalAlpha=(happy<2?0.3+0.25*Math.abs(Math.sin(t*5)):0.55);
-    const g=ctx.createRadialGradient(cx,cy,R*0.2,cx,cy,R);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,cols[k%5]+'99');g.addColorStop(0.8,cols[(k+2)%5]+'55');g.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,R*0.8,R,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  if(happy>0&&halo){const iw=img.naturalWidth,sc=b.w/iw,ow=Math.ceil(halo.c.width*sc),oh=Math.ceil(halo.c.height*sc),bob=running?Math.sin(t*26)*1.6:0;
+    if(off.width!==ow||off.height!==oh){off.width=ow;off.height=oh;}
+    ox.globalCompositeOperation='source-over';ox.clearRect(0,0,ow,oh);ox.drawImage(halo.c,0,0,ow,oh);ox.globalCompositeOperation='source-in';
+    const g=ox.createLinearGradient(0,oh,ow,0);for(let n=0;n<=6;n++)g.addColorStop(n/6,'hsl('+((t*140+n*60)%360)+',95%,72%)');ox.fillStyle=g;ox.fillRect(0,0,ow,oh);
+    ctx.save();ctx.globalAlpha=happy<2?0.35+0.5*Math.abs(Math.sin(t*8)):0.9;ctx.shadowColor='rgba(255,255,255,.95)';ctx.shadowBlur=10;ctx.drawImage(off,b.x-halo.P*sc,b.y+bob-halo.P*sc);ctx.restore();
+    ctx.save();for(let n=0;n<3;n++){const ph=t*1.3+n/3,cyc=Math.floor(ph),f=ph-cyc,sd=(cyc*7+n*13)%17/17,sd2=(cyc*11+n*5)%19/19,x=b.x+b.w*(0.2+0.6*sd),y=b.y+b.h*0.55*sd2,sz=7*Math.sin(f*Math.PI);
+      ctx.globalAlpha=0.9*Math.sin(f*Math.PI);ctx.fillStyle='#fff';ctx.shadowColor='hsl('+((t*140+n*120)%360)+',95%,70%)';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(x,y-sz);ctx.quadraticCurveTo(x,y,x+sz,y);ctx.quadraticCurveTo(x,y,x,y+sz);ctx.quadraticCurveTo(x,y,x-sz,y);ctx.quadraticCurveTo(x,y,x,y-sz);ctx.fill();}
+    ctx.restore();}
   ctx.save();ctx.globalCompositeOperation='multiply';
   const iw=img.naturalWidth||1,ih=img.naturalHeight||1,cut=0.546,tt=running?t:0;const bob=running?Math.sin(tt*26)*1.6:0;ctx.drawImage(img,0,ih*cut,iw,ih*(1-cut),b.x,b.y+b.h*cut,b.w,b.h*(1-cut));ctx.drawImage(img,0,0,iw,ih*cut+1,b.x,b.y+bob,b.w,b.h*cut+1);ctx.globalCompositeOperation='source-over';if(running){const side=Math.floor(tt*7)%2,phase=(tt*7)%1;if(phase<0.6){const sx=side?b.x+b.w*0.31:b.x+b.w*0.87,sy=b.y+b.h*cut-4;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.lineCap='round';ctx.globalAlpha=1-phase/0.6;for(const a of[-0.7,0,0.7]){ctx.beginPath();ctx.moveTo(sx+Math.sin(a)*8,sy-Math.cos(a)*8);ctx.lineTo(sx+Math.sin(a)*15,sy-Math.cos(a)*15);ctx.stroke();}ctx.globalAlpha=1;}}
   ctx.restore();
@@ -103,7 +122,8 @@ stage.addEventListener('pointermove',e=>{if(running&&!paused&&(e.buttons||e.poin
 window.addEventListener('keydown',e=>{if(running&&(e.key==='p'||e.key==='P'||e.key==='פ'||e.key===' '||e.key==='Escape')){e.preventDefault();setPause(e.key==='Escape'?true:!paused);return;}keys[e.key]=true;if(e.key.startsWith('Arrow')){P.tx=null;if(running)e.preventDefault();}});
 window.addEventListener('keyup',e=>{keys[e.key]=false;});
 document.getElementById('go').onclick=start;document.getElementById('again').onclick=start;
-img.onload=()=>{if(!running)pose();};
+img.onload=()=>{buildHalo();if(!running)pose();};
+if(img.complete&&img.naturalWidth)buildHalo();
 size();
 
 // ---- global record ----
