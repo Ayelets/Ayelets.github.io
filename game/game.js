@@ -46,32 +46,42 @@ function drawItem(it){
 }
 // happy hour glow: a rainbow rim around Eshel's own outline (upper body, above the monitor)
 let halo=null;const off=document.createElement('canvas'),ox=off.getContext('2d');
-function buildHalo(){try{const iw=img.naturalWidth,ih=img.naturalHeight,cy=Math.round(ih*0.546),m=document.createElement('canvas');m.width=iw;m.height=cy;const mx=m.getContext('2d');mx.drawImage(img,0,0);
-  const d=mx.getImageData(0,0,iw,cy),a=d.data,N=iw*cy,ink=new Uint8Array(N),out=new Uint8Array(N),q=[];
+function buildHalo(){try{const iw=img.naturalWidth,ih=img.naturalHeight,m=document.createElement('canvas');m.width=iw;m.height=ih;const mx=m.getContext('2d');mx.drawImage(img,0,0);
+  const d=mx.getImageData(0,0,iw,ih),a=d.data,N=iw*ih,ink=new Uint8Array(N),out=new Uint8Array(N),q=[];
   for(let p=0;p<N;p++)ink[p]=Math.min(a[4*p],a[4*p+1],a[4*p+2])<225?1:0;
-  // close small gaps in the pencil lines (sketchy arm lines) so the inside stays inside
-  {const R=4,t1=new Uint8Array(N);for(let y=0;y<cy;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const xx=x+k;if(xx>=0&&xx<iw&&ink[y*iw+xx])v=1;}t1[y*iw+x]=v;}
-   for(let y=0;y<cy;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const yy=y+k;if(yy>=0&&yy<cy&&t1[yy*iw+x])v=1;}ink[y*iw+x]=v;}}
-  // everything not reachable from the edge is inside Eshel: fill it so the rim stays outside
-  for(let x=0;x<iw;x++)q.push(x);for(let y=0;y<cy;y++){q.push(y*iw,y*iw+iw-1);}
+  // close small gaps in the pencil lines so the inside of the drawing stays inside
+  {const R=4,t1=new Uint8Array(N);for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const xx=x+k;if(xx>=0&&xx<iw&&ink[y*iw+xx])v=1;}t1[y*iw+x]=v;}
+   for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const yy=y+k;if(yy>=0&&yy<ih&&t1[yy*iw+x])v=1;}ink[y*iw+x]=v;}}
+  // Eshel and the computer are one figure: everything not reachable from the edges is inside
+  for(let x=0;x<iw;x++)q.push(x,(ih-1)*iw+x);for(let y=0;y<ih;y++)q.push(y*iw,y*iw+iw-1);
   while(q.length){const p=q.pop();if(out[p]||ink[p])continue;out[p]=1;const x=p%iw;if(x>0)q.push(p-1);if(x<iw-1)q.push(p+1);if(p>=iw)q.push(p-iw);if(p<N-iw)q.push(p+iw);}
-  for(let p=0;p<N;p++){a[4*p]=a[4*p+1]=a[4*p+2]=0;a[4*p+3]=out[p]?0:255;}mx.putImageData(d,0,0);mx.clearRect(0,cy-26,iw,26);
-  const P=34,h=document.createElement('canvas');h.width=iw+2*P;h.height=cy+2*P;const hx=h.getContext('2d');hx.globalAlpha=0.22;for(const rr of[30,24,18,13,9,6]){for(let k=0;k<32;k++){const an=k/32*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*rr,P+Math.sin(an)*rr);}}hx.globalAlpha=1;
-  hx.globalCompositeOperation='destination-out';for(let k=0;k<16;k++){const an=k/16*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*3,P+Math.sin(an)*3);}hx.drawImage(m,P,P);{const gr=hx.createLinearGradient(0,P+cy-40,0,P+cy-6);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');hx.fillStyle=gr;hx.fillRect(0,P+cy-40,h.width,h.height);}
-  halo={c:h,P};}catch(e){halo=null;}}
+  for(let p=0;p<N;p++){a[4*p]=a[4*p+1]=a[4*p+2]=0;a[4*p+3]=out[p]?0:255;}mx.putImageData(d,0,0);
+  const P=34,h=document.createElement('canvas');h.width=iw+2*P;h.height=ih+2*P;const hx=h.getContext('2d');
+  hx.globalAlpha=0.2;for(const rr of[16,12,8,5]){for(let k=0;k<32;k++){const an=k/32*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*rr,P+Math.sin(an)*rr);}}hx.globalAlpha=1;
+  hx.globalCompositeOperation='destination-out';for(let k=0;k<16;k++){const an=k/16*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*3,P+Math.sin(an)*3);}hx.drawImage(m,P,P);
+  const pts=[];for(let y=6;y<ih-6;y+=7)for(let x=6;x<iw-6;x+=7)if(!out[y*iw+x])pts.push([x/iw,y/ih]);
+  halo={c:h,m,P,pts};}catch(e){halo=null;}}
+const off2=document.createElement('canvas'),ox2=off2.getContext('2d');
+function rainbow(c,w,h){const g=c.createLinearGradient(0,h,w,0);for(let n=0;n<=6;n++)g.addColorStop(n/6,'hsl('+((t*60+n*60)%360)+',80%,86%)');return g;}
+// a soft iridescent band (pink to pale blue) that slides slowly across the figure
+function sheen(c,w,h){const p=((t*0.35)%1.6)-0.3,g=c.createLinearGradient(0,0,w,h);const st=(o,col)=>{const v=p+o;if(v>=0&&v<=1)g.addColorStop(v,col);};
+  g.addColorStop(0,'rgba(255,255,255,0)');st(-0.22,'rgba(255,255,255,0)');st(-0.1,'rgba(255,190,230,.9)');st(0,'rgba(225,215,255,1)');st(0.1,'rgba(185,230,255,.9)');st(0.22,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0)');return g;}
 function drawEshel(){
   const b=eshelBox();
-  if(happy>0&&halo){const iw=img.naturalWidth,sc=b.w/iw,ow=Math.ceil(halo.c.width*sc),oh=Math.ceil(halo.c.height*sc),bob=running?Math.sin(t*26)*1.6:0;
+  const glow=happy>0&&halo?(happy<2?0.35+0.5*Math.abs(Math.sin(t*8)):1):0;
+  if(glow){const iw=img.naturalWidth,sc=b.w/iw,ow=Math.ceil(halo.c.width*sc),oh=Math.ceil(halo.c.height*sc);
     if(off.width!==ow||off.height!==oh){off.width=ow;off.height=oh;}
-    ox.globalCompositeOperation='source-over';ox.clearRect(0,0,ow,oh);ox.drawImage(halo.c,0,0,ow,oh);ox.globalCompositeOperation='source-in';
-    const g=ox.createLinearGradient(0,oh,ow,0);for(let n=0;n<=6;n++)g.addColorStop(n/6,'hsl('+((t*140+n*60)%360)+',85%,78%)');ox.fillStyle=g;ox.fillRect(0,0,ow,oh);
-    ctx.save();ctx.globalAlpha=happy<2?0.3+0.4*Math.abs(Math.sin(t*8)):0.75;ctx.shadowColor='rgba(255,255,255,.9)';ctx.shadowBlur=6;ctx.drawImage(off,b.x-halo.P*sc,b.y+bob-halo.P*sc);ctx.restore();
-    ctx.save();for(let n=0;n<3;n++){const ph=t*1.3+n/3,cyc=Math.floor(ph),f=ph-cyc,sd=(cyc*7+n*13)%17/17,sd2=(cyc*11+n*5)%19/19,x=b.x+b.w*(0.2+0.6*sd),y=b.y+b.h*0.55*sd2,sz=4.5*Math.sin(f*Math.PI);
-      ctx.globalAlpha=0.7*Math.sin(f*Math.PI);ctx.fillStyle='#fff';ctx.shadowColor='hsl('+((t*140+n*120)%360)+',95%,70%)';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(x,y-sz);ctx.quadraticCurveTo(x,y,x+sz,y);ctx.quadraticCurveTo(x,y,x,y+sz);ctx.quadraticCurveTo(x,y,x-sz,y);ctx.quadraticCurveTo(x,y,x,y-sz);ctx.fill();}
-    ctx.restore();}
+    ox.globalCompositeOperation='source-over';ox.clearRect(0,0,ow,oh);ox.drawImage(halo.c,0,0,ow,oh);ox.globalCompositeOperation='source-in';ox.fillStyle=rainbow(ox,ow,oh);ox.fillRect(0,0,ow,oh);
+    ctx.save();ctx.globalAlpha=0.55*glow;ctx.shadowColor='rgba(255,255,255,.9)';ctx.shadowBlur=8;ctx.drawImage(off,b.x-halo.P*sc,b.y-halo.P*sc);ctx.restore();}
   ctx.save();ctx.globalCompositeOperation='multiply';
   const iw=img.naturalWidth||1,ih=img.naturalHeight||1,cut=0.546,tt=running?t:0;const bob=running?Math.sin(tt*26)*1.6:0;ctx.drawImage(img,0,ih*cut,iw,ih*(1-cut),b.x,b.y+b.h*cut,b.w,b.h*(1-cut));ctx.drawImage(img,0,0,iw,ih*cut+5,b.x,b.y+bob,b.w,(ih*cut+5)*b.h/ih);ctx.globalCompositeOperation='source-over';if(running){const side=Math.floor(tt*7)%2,phase=(tt*7)%1;if(phase<0.6){const sx=side?b.x+b.w*0.31:b.x+b.w*0.87,sy=b.y+b.h*cut-4;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.lineCap='round';ctx.globalAlpha=1-phase/0.6;for(const a of[-0.7,0,0.7]){ctx.beginPath();ctx.moveTo(sx+Math.sin(a)*8,sy-Math.cos(a)*8);ctx.lineTo(sx+Math.sin(a)*15,sy-Math.cos(a)*15);ctx.stroke();}ctx.globalAlpha=1;}}
   ctx.restore();
+  if(glow){const w=Math.ceil(b.w),h=Math.ceil(b.h);if(off2.width!==w||off2.height!==h){off2.width=w;off2.height=h;}
+    ox2.globalCompositeOperation='source-over';ox2.clearRect(0,0,w,h);ox2.drawImage(halo.m,0,0,w,h);ox2.globalCompositeOperation='source-in';ox2.fillStyle=sheen(ox2,w,h);ox2.fillRect(0,0,w,h);
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=0.45*glow;ctx.drawImage(off2,b.x,b.y);ctx.restore();
+    ctx.save();for(let n=0;n<3;n++){const ph=t*1.1+n/3,cyc=Math.floor(ph),f=ph-cyc,pt=halo.pts[(cyc*7919+n*104729)%halo.pts.length],x=b.x+b.w*pt[0],y=b.y+b.h*pt[1],e=Math.sin(f*Math.PI),sz=5*e;
+      ctx.globalAlpha=0.85*e*glow;ctx.fillStyle='#fff';ctx.shadowColor='hsl('+((t*140+n*120)%360)+',95%,70%)';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(x,y-sz);ctx.quadraticCurveTo(x,y,x+sz,y);ctx.quadraticCurveTo(x,y,x,y+sz);ctx.quadraticCurveTo(x,y,x-sz,y);ctx.quadraticCurveTo(x,y,x,y-sz);ctx.fill();}
+    ctx.restore();}
   if(bubble&&!(bubble.delay>0)){ctx.save();ctx.font='700 17px Heebo,sans-serif';const tw=ctx.measureText(bubble.text).width+24;const bx=Math.min(Math.max(b.x+b.w/2,tw/2+8),W-tw/2-8),by=b.y-14;ctx.fillStyle='#fff';ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx-tw/2,by-34,tw,30,15);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(bx-6,by-5);ctx.lineTo(bx+2,by+6);ctx.lineTo(bx+8,by-5);ctx.fill();ctx.fillStyle=bubble.c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillText(bubble.text,bx,by-19);ctx.restore();}
 }
 function drawPaper(){ctx.fillStyle=C.paper;ctx.fillRect(0,0,W,H);}
