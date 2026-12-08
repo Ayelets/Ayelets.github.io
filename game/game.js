@@ -57,12 +57,16 @@ function buildHalo(){try{const iw=img.naturalWidth,ih=img.naturalHeight,m=docume
   while(q.length){const p=q.pop();if(out[p]||ink[p])continue;out[p]=1;const x=p%iw;if(x>0)q.push(p-1);if(x<iw-1)q.push(p+1);if(p>=iw)q.push(p-iw);if(p<N-iw)q.push(p+iw);}
   for(let p=0;p<N;p++){a[4*p]=a[4*p+1]=a[4*p+2]=0;a[4*p+3]=out[p]?0:255;}mx.putImageData(d,0,0);
   const P=34,h=document.createElement('canvas');h.width=iw+2*P;h.height=ih+2*P;const hx=h.getContext('2d');
-  hx.globalAlpha=0.2;for(const rr of[16,12,8,5]){for(let k=0;k<32;k++){const an=k/32*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*rr,P+Math.sin(an)*rr);}}hx.globalAlpha=1;
-  hx.globalCompositeOperation='destination-out';for(let k=0;k<16;k++){const an=k/16*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*3,P+Math.sin(an)*3);}hx.drawImage(m,P,P);
+  hx.globalAlpha=0.075;for(let rr=13;rr>=1;rr--){for(let k=0;k<24;k++){const an=(k+rr*0.37)/24*Math.PI*2;hx.drawImage(m,P+Math.cos(an)*rr,P+Math.sin(an)*rr);}}hx.globalAlpha=1;
+  // cut the figure out of the glow, a few pixels inside its edge, so no pale paper rim shows between them
+  {const R=4,t1=new Uint8Array(N),o2=new Uint8Array(N);for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const xx=x+k;if(xx>=0&&xx<iw&&out[y*iw+xx])v=1;}t1[y*iw+x]=v;}
+   for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){let v=0;for(let k=-R;k<=R&&!v;k++){const yy=y+k;if(yy>=0&&yy<ih&&t1[yy*iw+x])v=1;}o2[y*iw+x]=v;}
+   const e=document.createElement('canvas');e.width=iw;e.height=ih;const ex=e.getContext('2d'),ed=ex.createImageData(iw,ih);for(let p=0;p<N;p++)ed.data[4*p+3]=o2[p]?0:255;ex.putImageData(ed,0,0);
+   hx.globalCompositeOperation='destination-out';hx.drawImage(e,P,P);}
   const pts=[];for(let y=6;y<ih-6;y+=7)for(let x=6;x<iw-6;x+=7)if(!out[y*iw+x])pts.push([x/iw,y/ih]);
   halo={c:h,m,P,pts};}catch(e){halo=null;}}
 const off2=document.createElement('canvas'),ox2=off2.getContext('2d');
-function rainbow(c,w,h){const g=c.createLinearGradient(0,h,w,0);for(let n=0;n<=6;n++)g.addColorStop(n/6,'hsl('+((t*60+n*60)%360)+',80%,86%)');return g;}
+function rainbow(c,w,h){const g=c.createLinearGradient(0,h,w,0);for(let n=0;n<=6;n++)g.addColorStop(n/6,'hsl('+((t*60+n*60)%360)+',85%,80%)');return g;}
 // a soft iridescent band (pink to pale blue) that slides slowly across the figure
 function sheen(c,w,h){const p=((t*0.35)%1.6)-0.3,g=c.createLinearGradient(0,0,w,h);const st=(o,col)=>{const v=p+o;if(v>=0&&v<=1)g.addColorStop(v,col);};
   g.addColorStop(0,'rgba(255,255,255,0)');st(-0.22,'rgba(255,255,255,0)');st(-0.1,'rgba(255,190,230,.9)');st(0,'rgba(225,215,255,1)');st(0.1,'rgba(185,230,255,.9)');st(0.22,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0)');return g;}
@@ -72,7 +76,7 @@ function drawEshel(){
   if(glow){const iw=img.naturalWidth,sc=b.w/iw,ow=Math.ceil(halo.c.width*sc),oh=Math.ceil(halo.c.height*sc);
     if(off.width!==ow||off.height!==oh){off.width=ow;off.height=oh;}
     ox.globalCompositeOperation='source-over';ox.clearRect(0,0,ow,oh);ox.drawImage(halo.c,0,0,ow,oh);ox.globalCompositeOperation='source-in';ox.fillStyle=rainbow(ox,ow,oh);ox.fillRect(0,0,ow,oh);
-    ctx.save();ctx.globalAlpha=0.55*glow;ctx.shadowColor='rgba(255,255,255,.9)';ctx.shadowBlur=8;ctx.drawImage(off,b.x-halo.P*sc,b.y-halo.P*sc);ctx.restore();}
+    ctx.save();ctx.globalAlpha=0.9*glow;ctx.drawImage(off,b.x-halo.P*sc,b.y-halo.P*sc);ctx.restore();}
   ctx.save();ctx.globalCompositeOperation='multiply';
   const iw=img.naturalWidth||1,ih=img.naturalHeight||1,cut=0.546,tt=running?t:0;const bob=running?Math.sin(tt*26)*1.6:0;ctx.drawImage(img,0,ih*cut,iw,ih*(1-cut),b.x,b.y+b.h*cut,b.w,b.h*(1-cut));ctx.drawImage(img,0,0,iw,ih*cut+5,b.x,b.y+bob,b.w,(ih*cut+5)*b.h/ih);ctx.globalCompositeOperation='source-over';if(running){const side=Math.floor(tt*7)%2,phase=(tt*7)%1;if(phase<0.6){const sx=side?b.x+b.w*0.31:b.x+b.w*0.87,sy=b.y+b.h*cut-4;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.lineCap='round';ctx.globalAlpha=1-phase/0.6;for(const a of[-0.7,0,0.7]){ctx.beginPath();ctx.moveTo(sx+Math.sin(a)*8,sy-Math.cos(a)*8);ctx.lineTo(sx+Math.sin(a)*15,sy-Math.cos(a)*15);ctx.stroke();}ctx.globalAlpha=1;}}
   ctx.restore();
