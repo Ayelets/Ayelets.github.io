@@ -455,20 +455,20 @@ p { margin: 0; }
   .org-grid { grid-template-columns: 1fr; }
   /* One row: the tabs drop their long words */
   .nav-long { display: none; }
-  .brand { font-size: min(1.1rem, 2.35vw); }
-  .nav a:not(.cart-btn) { font-size: min(1.1rem, 2.35vw); padding-inline: min(1rem, 1.6vw); }
+  .brand { font-size: min(1.1rem, 2.2vw); }
+  .nav a:not(.cart-btn) { font-size: min(1.1rem, 2.2vw); padding-inline: min(1rem, 1.4vw); }
 }
 @media (max-width: 600px) {
   body { font-size: 1.0625rem; }
   .container { width: calc(100% - 2rem); }
-  /* One row: the name, three tabs and the cart. The organizations tab moves
+  /* One row: the name, four tabs and the cart. The organizations tab moves
      to the end of the page (.footer-org). Text, gaps and cart follow the screen
      width, so the row fits even when the phone's text size is set larger. */
   .header-inner { height: 3.5rem; gap: 1.5vw; }
-  .brand { font-size: min(1rem, 3.85vw); }
+  .brand { font-size: min(1rem, 3.5vw); }
   .nav { gap: 0; }
   .nav-org { display: none; }
-  .nav a:not(.cart-btn) { font-size: min(1rem, 3.85vw); padding: .35rem 1.4vw; }
+  .nav a:not(.cart-btn) { font-size: min(1rem, 3.5vw); padding: .35rem 1.1vw; }
   .nav .cart-btn { margin-inline-start: 1vw; }
   .cart-btn { width: min(2.3rem, 9vw); height: auto; }
   .footer-org {
@@ -491,8 +491,9 @@ p { margin: 0; }
   .lb-prev { right: 1.25rem; }
   .lb-next { left: 1.25rem; }
 }
-@media (max-width: 380px) {
-  .nav a:not(.cart-btn) { padding-block: .3rem; }
+@media (max-width: 400px) {
+  .brand { font-size: 3.3vw; }
+  .nav a:not(.cart-btn) { padding-block: .3rem; font-size: 3.3vw; padding-inline: .9vw; }
 }
 
 @media (prefers-reduced-motion: reduce) {

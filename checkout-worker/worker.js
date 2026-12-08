@@ -17,6 +17,13 @@
 //                   → { redirectUrl }
 //   GET  /verify?id=<OG-PaymentID>&order=<orderId from /checkout>
 //                   → { valid, amount, id }
+//
+// The game "נגמרו הטוקנים" (/game/) keeps one global record in Workers KV.
+// It needs a KV namespace bound to this worker as GAME_KV (see README.md).
+// Without it the game still works, just without the global record.
+//   GET  /game/record → { enabled, record: { score, name, at } | null }
+//   POST /game/start  → { t, sig }   a signed start time, sent back with a record
+//   POST /game/record { name, score, start: { t, sig } } → { ok, record }
 
 const SITE = 'https://ayeletsapirshtein.com';
 const ALLOWED_ORIGINS = [SITE, 'https://www.ayeletsapirshtein.com', 'https://ayelets.github.io'];
@@ -62,6 +69,17 @@ export default {
       }
       if (url.pathname === '/verify' && request.method === 'GET') {
         return reply(await verify(url.searchParams.get('id'), url.searchParams.get('order'), env, ctx));
+      }
+      if (url.pathname === '/game/record' && request.method === 'GET') {
+        return reply(await gameRecord(env));
+      }
+      if (url.pathname === '/game/start' && request.method === 'POST') {
+        if (origin && !ALLOWED_ORIGINS.includes(origin)) return reply({ error: 'forbidden' }, 403);
+        return reply(await gameStart(env));
+      }
+      if (url.pathname === '/game/record' && request.method === 'POST') {
+        if (origin && !ALLOWED_ORIGINS.includes(origin)) return reply({ error: 'forbidden' }, 403);
+        return reply(await gameSubmit(await request.json(), env));
       }
       return reply({ error: 'not found' }, 404);
     } catch (err) {
@@ -187,6 +205,56 @@ async function sumit(path, body, env) {
     throw new Error('SUMIT error: ' + (msg || 'HTTP ' + res.status));
   }
   return json.Data;
+}
+
+// ---- Game: one global record ----
+
+const GAME_MAX_SECONDS = 2 * 60 * 60;
+
+async function gameRecord(env) {
+  if (!env.GAME_KV) return { enabled: false, record: null };
+  return { enabled: true, record: await env.GAME_KV.get('record', 'json') };
+}
+
+// A start time signed by the worker. A record is accepted only if at least that many
+// seconds really passed since the game started, so nobody can post a made-up score in one request.
+async function gameStart(env) {
+  const t = Date.now();
+  return { t, sig: await gameSign(env, t) };
+}
+
+async function gameSubmit(body, env) {
+  if (!env.GAME_KV) throw new UserError('השיא העולמי עוד לא מחובר');
+  const score = Number(body && body.score);
+  if (!Number.isInteger(score) || score < 1 || score > GAME_MAX_SECONDS) throw new UserError('תוצאה לא תקינה');
+  const name = String(body && body.name || '')
+    .replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (!name) throw new UserError('צריך לכתוב שם');
+  const start = body && body.start || {};
+  const t = Number(start.t);
+  if (!t || typeof start.sig !== 'string' || start.sig !== await gameSign(env, t)) throw new UserError('המשחק לא אומת');
+  const elapsed = (Date.now() - t) / 1000;
+  if (elapsed < score - 2 || elapsed > GAME_MAX_SECONDS + 3600) throw new UserError('המשחק לא אומת');
+
+  const current = await env.GAME_KV.get('record', 'json');
+  if (current && score <= current.score) return { ok: false, record: current };
+  const record = { score, name, at: new Date().toISOString() };
+  await env.GAME_KV.put('record', JSON.stringify(record));
+  return { ok: true, record };
+}
+
+// HMAC of the start time. The key is GAME_SECRET if set, otherwise one derived from
+// SUMIT_API_KEY (the API key itself never leaves the worker).
+async function gameSign(env, t) {
+  const base = env.GAME_SECRET || env.SUMIT_API_KEY;
+  if (!base) throw new Error('GAME_SECRET is not set');
+  const enc = new TextEncoder();
+  const hmac = async (key, msg) => {
+    const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
+  };
+  const key = await hmac(enc.encode(base), 'tokens-game-v1');
+  return [...await hmac(key, 'start:' + t)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function clean(v) { return String(v == null ? '' : v).trim().slice(0, 200); }
