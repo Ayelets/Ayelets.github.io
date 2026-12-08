@@ -54,7 +54,7 @@ function render(){
   if(happy>0){ctx.save();ctx.font='700 '+Math.min(64,W*0.12)+'px "Amatic SC",Heebo,sans-serif';ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#d6337a';ctx.globalAlpha=0.85;ctx.fillText('האפי האוור! '+Math.ceil(happy),W/2,Math.min(80,H*0.12));ctx.font='600 15px Heebo,sans-serif';ctx.fillStyle=C.ink;ctx.fillText('הטוקנים לא יורדים',W/2,Math.min(80,H*0.12)+24);ctx.restore();}
   ctx.restore();
 }
-function hud(){const v=Math.max(0,tokens);fillEl.style.width=v+'%';fillEl.classList.toggle('low',v<25);tkEl.textContent=Math.ceil(v);const s=Math.floor(t);timeEl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function hud(){const v=Math.max(0,tokens);fillEl.style.width=v+'%';fillEl.classList.toggle('low',v<25);tkEl.setAttribute('aria-valuenow',Math.ceil(v));const s=Math.floor(t);timeEl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function step(now){
   if(!running||paused)return;const dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
   const drain=5+t*0.12;if(happy>0)happy-=dt;else tokens-=drain*dt;

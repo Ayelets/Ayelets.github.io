@@ -7,10 +7,8 @@
 #game *{box-sizing:border-box;min-width:0}
 #game .g-head{display:flex;align-items:center;gap:16px;padding:10px max(4vw,16px) 8px;border-bottom:2px solid var(--ink)}
 #game h1{font:700 clamp(30px,6vw,44px)/1 "Amatic SC",Heebo,sans-serif;margin:0;white-space:nowrap;color:var(--ink)}
-#game .meter{flex:1;display:flex;flex-direction:column;gap:2px}
-#game .mrow{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
-#game .mrow b{color:var(--ink);font-variant-numeric:tabular-nums}
-#game .bar{height:16px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}
+#game .meter{flex:1}
+#game .bar{height:18px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}
 #game .fill{height:100%;width:100%;background:var(--lime);transition:background .2s}
 #game .fill.low{background:var(--err);animation:g-blink .5s steps(2) infinite}
 @keyframes g-blink{50%{opacity:.45}}
