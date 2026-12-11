@@ -1,7 +1,7 @@
 ﻿// outline-all-text.jsx
 // ממיר את כל הטקסטים במסמך האינדיזיין הפתוח לצורות (Create Outlines), לקראת דפוס.
-// הסקריפט שומר קודם עותק חדש בשם "<שם הקובץ>_outlines.indd" ועובד רק עליו,
-// כך שהקובץ המקורי נשאר עם טקסט שאפשר לערוך.
+// השינויים נעשים על המסמך הפתוח עצמו. הסקריפט לא שומר אוטומטית,
+// וכל ההמרה מתבטלת ב-Undo אחד.
 
 #target indesign
 
@@ -13,22 +13,11 @@
 
     var doc = app.activeDocument;
 
-    if (!doc.saved || doc.modified) {
-        alert("יש לשמור את המסמך לפני הרצת הסקריפט (File > Save).");
-        return;
-    }
-
     if (!confirm(
-        "הסקריפט ישמור עותק בשם \"_outlines\" וימיר בו את כל הטקסטים לצורות.\n" +
-        "הקובץ המקורי לא ישתנה.\n\nלהמשיך?")) {
+        "הסקריפט ימיר את כל הטקסטים במסמך הזה לצורות.\n" +
+        "השינוי נעשה על הקובץ הפתוח עצמו (לא על עותק).\n\nלהמשיך?")) {
         return;
     }
-
-    // שמירת עותק ומעבר לעבודה עליו
-    var orig = doc.fullName;
-    var base = orig.name.replace(/\.indd$/i, "");
-    var copyFile = new File(orig.parent.fsName + "/" + base + "_outlines.indd");
-    doc = doc.save(copyFile);
 
     var report = { outlined: 0, failed: [], overset: 0, left: 0 };
 
@@ -47,8 +36,6 @@
         try { if (oldPreflight !== null) { app.preflightOptions.preflightOff = oldPreflight; } } catch (e) {}
     }
 
-    doc.save();
-
     var msg = "הסתיים.\n\n" +
         "מסגרות טקסט שהומרו: " + report.outlined + "\n";
     if (report.overset > 0) {
@@ -64,7 +51,8 @@
         msg += "\nנשארו " + report.left +
             " טקסטים שלא הומרו (למשל טקסט בתוך טבלאות). כדאי לבדוק אותם ידנית.\n";
     }
-    msg += "\nהעותק נשמר בשם:\n" + copyFile.name;
+    msg += "\nהמסמך לא נשמר אוטומטית: בדקי אותו ושמרי (Ctrl+S).\n" +
+        "לביטול כל ההמרה: Edit > Undo (Ctrl+Z) פעם אחת.";
     alert(msg);
 })();
 
