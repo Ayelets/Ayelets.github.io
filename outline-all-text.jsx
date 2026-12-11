@@ -1,7 +1,8 @@
 ﻿// outline-all-text.jsx
 // עובר על כל העמודים, ובכל עמוד כפול ממיר כל מסגרת טקסט לצורות -
 // בדיוק כמו לבחור מסגרת עם החץ השחור וללחוץ Type > Create Outlines.
-// מסגרות בשכבות נעולות או מוסתרות, ומסגרות נעולות, לא נוגעים בהן (כמו בבחירה ידנית).
+// מסגרות טקסט מוסתרות (או בשכבה מוסתרת) נמחקות.
+// מסגרות נעולות או בשכבה נעולה (ולא מוסתרות) לא נוגעים בהן.
 // המסמך נשמר אחרי כל עמוד כפול.
 
 #target indesign
@@ -22,7 +23,7 @@
     var label = win.add("statictext", undefined, "");
     win.show();
 
-    var done = 0, failed = [];
+    var done = 0, deleted = 0, failed = [];
 
     try {
         for (var s = 0; s < doc.spreads.length; s++) {
@@ -43,8 +44,19 @@
                 var tf = frames[f];
                 try {
                     if (!tf.isValid) { continue; }
+                    var layer = tf.itemLayer;
+                    if (!tf.visible || !layer.visible) {
+                        // מסגרת טקסט מוסתרת: מוחקים
+                        var wasLocked = layer.locked;
+                        if (wasLocked) { layer.locked = false; }
+                        if (tf.locked) { tf.locked = false; }
+                        tf.remove();
+                        if (wasLocked) { layer.locked = true; }
+                        deleted++;
+                        continue;
+                    }
                     if (tf.contents === "") { continue; }
-                    if (tf.locked || tf.itemLayer.locked || !tf.itemLayer.visible) { continue; }
+                    if (tf.locked || layer.locked) { continue; }
                     tf.createOutlines(true);
                     done++;
                 } catch (e) {
@@ -61,7 +73,8 @@
         app.scriptPreferences.enableRedraw = oldRedraw;
     }
 
-    var msg = "הסתיים, והמסמך נשמר.\nמסגרות שהומרו: " + done;
+    var msg = "הסתיים, והמסמך נשמר.\nמסגרות שהומרו: " + done +
+        "\nמסגרות מוסתרות שנמחקו: " + deleted;
     if (failed.length > 0) {
         msg += "\n\nלא הומרו (" + failed.length + "):\n" + failed.slice(0, 15).join("\n");
     }
