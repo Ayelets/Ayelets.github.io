@@ -86,19 +86,30 @@ function outlineAll(doc, report) {
     var bar = win.add("progressbar", undefined, 0, containers.length);
     bar.preferredSize.width = 350;
     var label = win.add("statictext", undefined, "0 / " + containers.length);
+    var detail = win.add("statictext", undefined, "", { multiline: true });
+    detail.preferredSize.height = 40;
     win.show();
+
+    // קובץ יומן על שולחן העבודה: נכתב לפני כל מסגרת, כך שאם אינדיזיין נתקע
+    // אפשר לראות בשורה האחרונה איזו מסגרת גרמה לזה.
+    var log = new File(Folder.desktop.fsName + "/outline-log.txt");
+    log.encoding = "UTF-8";
+    log.open("w"); log.writeln("outline-all-text log"); log.close();
 
     for (i = 0; i < containers.length; i++) {
         var c = containers[i];
-        if (i % 5 === 0) {
-            bar.value = i;
-            label.text = i + " / " + containers.length;
-            win.update();
-        }
         try {
             if (!c.isValid) { continue; }
             try { if (c.locked) { c.locked = false; } } catch (e3) {}
             if (c.texts.length === 0 || c.texts[0].characters.length === 0) { continue; }
+
+            var info = describe(c);
+            bar.value = i;
+            label.text = (i + 1) + " / " + containers.length;
+            detail.text = info;
+            win.update();
+            log.open("a"); log.writeln((i + 1) + " / " + containers.length + "  " + info); log.close();
+
             c.texts[0].createOutlines(true); // true = מחיקת הטקסט המקורי
             report.outlined++;
         } catch (e) {
@@ -109,6 +120,7 @@ function outlineAll(doc, report) {
     }
 
     win.close();
+    log.open("a"); log.writeln("DONE"); log.close();
 
     // ספירת טקסט שנשאר
     for (i = 0; i < doc.stories.length; i++) {
@@ -124,4 +136,13 @@ function outlineAll(doc, report) {
             layerStates[i].layer.locked = layerStates[i].locked;
         } catch (e) {}
     }
+}
+
+// תיאור קצר של מסגרת: עמוד + תחילת הטקסט
+function describe(c) {
+    var where = "מחוץ לעמוד";
+    try { if (c.parentPage) { where = "עמוד " + c.parentPage.name; } } catch (e) {}
+    var txt = "";
+    try { txt = String(c.texts[0].contents).replace(/[\r\n\t]+/g, " ").substr(0, 40); } catch (e) {}
+    return where + ": \"" + txt + "\"";
 }
