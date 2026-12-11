@@ -32,9 +32,20 @@
 
     var report = { outlined: 0, failed: [], overset: 0, left: 0 };
 
-    app.doScript(function () {
-        outlineAll(doc, report);
-    }, ScriptLanguage.JAVASCRIPT, [], UndoModes.ENTIRE_SCRIPT, "Outline all text");
+    // האצה: בלי ציור מחדש של המסך ובלי בדיקת Preflight חיה בזמן הריצה
+    var oldRedraw = app.scriptPreferences.enableRedraw;
+    var oldPreflight = null;
+    app.scriptPreferences.enableRedraw = false;
+    try { oldPreflight = app.preflightOptions.preflightOff; app.preflightOptions.preflightOff = true; } catch (e) {}
+
+    try {
+        app.doScript(function () {
+            outlineAll(doc, report);
+        }, ScriptLanguage.JAVASCRIPT, [], UndoModes.FAST_ENTIRE_SCRIPT, "Outline all text");
+    } finally {
+        app.scriptPreferences.enableRedraw = oldRedraw;
+        try { if (oldPreflight !== null) { app.preflightOptions.preflightOff = oldPreflight; } } catch (e) {}
+    }
 
     doc.save();
 
@@ -69,12 +80,6 @@ function outlineAll(doc, report) {
         L.visible = true;
     }
 
-    // ביטול נעילה של אובייקטים נעולים
-    var items = doc.allPageItems;
-    for (i = 0; i < items.length; i++) {
-        try { if (items[i].locked) { items[i].locked = false; } } catch (e) {}
-    }
-
     // איסוף כל המסגרות של כל הסיפורים (כולל עמודי מאסטר וטקסט על נתיב).
     // מסגרות משורשרות מעובדות מהאחרונה לראשונה, כדי שהטקסט לא יזרום מחדש.
     var containers = [];
@@ -87,10 +92,24 @@ function outlineAll(doc, report) {
         }
     }
 
+    // חלון התקדמות
+    var win = new Window("palette", "ממיר טקסט לצורות...");
+    win.alignChildren = "fill";
+    var bar = win.add("progressbar", undefined, 0, containers.length);
+    bar.preferredSize.width = 350;
+    var label = win.add("statictext", undefined, "0 / " + containers.length);
+    win.show();
+
     for (i = 0; i < containers.length; i++) {
         var c = containers[i];
+        if (i % 5 === 0) {
+            bar.value = i;
+            label.text = i + " / " + containers.length;
+            win.update();
+        }
         try {
             if (!c.isValid) { continue; }
+            try { if (c.locked) { c.locked = false; } } catch (e3) {}
             if (c.texts.length === 0 || c.texts[0].characters.length === 0) { continue; }
             c.texts[0].createOutlines(true); // true = מחיקת הטקסט המקורי
             report.outlined++;
@@ -100,6 +119,8 @@ function outlineAll(doc, report) {
             report.failed.push(where + ": " + e.message);
         }
     }
+
+    win.close();
 
     // ספירת טקסט שנשאר
     for (i = 0; i < doc.stories.length; i++) {
